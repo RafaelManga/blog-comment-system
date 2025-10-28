@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Blog Comment System{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="dashboard-header">
+        <h1>Admin Dashboard</h1>
+        <p>Manage your blog posts and moderate comments</p>
+    </div>
+
+    <div class="dashboard-stats">
+        <div class="stat-card">
+            <div class="stat-value">{{ posts|length }}</div>
+            <div class="stat-label">Total Posts</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ pending_comments|length }}</div>
+            <div class="stat-label">Pending Comments</div>
+        </div>
+    </div>
+
+    <section class="dashboard-section">
+        <div class="section-header">
+            <h2>Pending Comments</h2>
+        </div>
+        
+        {% if pending_comments %}
+        <div class="pending-comments">
+            {% for comment in pending_comments %}
+            <div class="pending-comment-card">
+                <div class="comment-info">
+                    <strong>{{ comment.author_name }}</strong> 
+                    <span class="comment-email">({{ comment.author_email }})</span>
+                    <p class="comment-post-title">On: <a href="{{ url_for('view_post', post_id=comment.post_id) }}">{{ comment.post.title }}</a></p>
+                    <p class="comment-text">{{ comment.content }}</p>
+                    <small class="comment-date">{{ comment.created_at | format_datetime }}</small>
+                </div>
+                <div class="comment-actions">
+                    <form method="POST" action="{{ url_for('approve_comment', comment_id=comment.id) }}" style="display: inline;">
+                        <button type="submit" class="btn btn-success btn-sm">✓ Approve</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('delete_comment', comment_id=comment.id) }}" style="display: inline;">
+                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete this comment?')">✗ Delete</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>No pending comments to moderate</p>
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="dashboard-section">
+        <div class="section-header">
+            <h2>Blog Posts</h2>
+            <a href="{{ url_for('create_post') }}" class="btn btn-primary">+ New Post</a>
+        </div>
+        
+        {% if posts %}
+        <div class="posts-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Author</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for post in posts %}
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('view_post', post_id=post.id) }}">{{ post.title }}</a>
+                        </td>
+                        <td>{{ post.author }}</td>
+                        <td>{{ post.created_at | format_datetime }}</td>
+                        <td class="table-actions">
+                            <a href="{{ url_for('view_post', post_id=post.id) }}" class="btn btn-secondary btn-sm">View</a>
+                            <a href="{{ url_for('edit_post', post_id=post.id) }}" class="btn btn-primary btn-sm">Edit</a>
+                            <form method="POST" action="{{ url_for('delete_post', post_id=post.id) }}" style="display: inline;">
+                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete this post and all its comments?')">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>No posts yet. Create your first post!</p>
+            <a href="{{ url_for('create_post') }}" class="btn btn-primary">Create Post</a>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
+

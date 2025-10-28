@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Blog Comment System{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Welcome to Our Blog</h1>
+    <p>Explore articles, share your thoughts, and join the conversation</p>
+</div>
+
+<div class="posts-grid">
+    {% if posts %}
+        {% for post in posts %}
+        <article class="post-card">
+            <div class="post-card-header">
+                <h2>
+                    <a href="{{ url_for('view_post', post_id=post.id) }}">{{ post.title }}</a>
+                </h2>
+                <div class="post-meta">
+                    <span class="post-author">By {{ post.author }}</span>
+                    <span class="post-date">{{ post.created_at | format_datetime }}</span>
+                </div>
+            </div>
+            <div class="post-card-content">
+                <p>{{ post.content[:200] }}{% if post.content|length > 200 %}...{% endif %}</p>
+            </div>
+            <div class="post-card-footer">
+                <a href="{{ url_for('view_post', post_id=post.id) }}" class="btn btn-primary">Read More</a>
+                <span class="comment-count">💬 {{ post.comment_count }} comments</span>
+            </div>
+        </article>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <h2>No posts yet</h2>
+            <p>Check back later for new content!</p>
+            {% if session.get('admin_id') %}
+                <a href="{{ url_for('create_post') }}" class="btn btn-primary">Create First Post</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
